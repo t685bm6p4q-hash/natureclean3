@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import {
   Building,
@@ -140,6 +140,10 @@ export function QuoteExpressWizard() {
   const [photoError, setPhotoError] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const turnstileTokenRef = useRef('');
+  useEffect(() => {
+    turnstileTokenRef.current = turnstileToken;
+  }, [turnstileToken]);
 
   const navigate = useNavigate();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -167,6 +171,9 @@ export function QuoteExpressWizard() {
       type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
+    if (name === 'rgpd' && !value && turnstileTokenRef.current) {
+      resetTurnstile();
+    }
   };
 
   const selectSector = (id: string) => {
@@ -218,6 +225,10 @@ export function QuoteExpressWizard() {
       return;
     }
     setPhotoFile(file);
+    if (turnstileTokenRef.current) {
+      resetTurnstile();
+      setPhotoError('Photo ajoutée : validez à nouveau le contrôle anti-robot (en bas), puis envoyez.');
+    }
     const url = URL.createObjectURL(file);
     setPhotoPreview((prev) => {
       if (prev) URL.revokeObjectURL(prev);
@@ -232,7 +243,6 @@ export function QuoteExpressWizard() {
       if (prev) URL.revokeObjectURL(prev);
       return null;
     });
-    setPhotoError('');
   };
 
   const submitDevis = async () => {
@@ -259,8 +269,8 @@ export function QuoteExpressWizard() {
       return;
     }
 
-    if (TURNSTILE_SITE_KEY && !turnstileToken) {
-      setErrors({ submit: 'Confirmez le contrôle anti-robot, puis renvoyez la demande.' });
+    if (!formData.rgpd) {
+      setErrors({ rgpd: 'Vous devez accepter la politique de confidentialité.' });
       return;
     }
 
@@ -278,6 +288,18 @@ export function QuoteExpressWizard() {
       if (photoFile) {
         photoBase64 = await readFileAsDataUrl(photoFile);
         photoName = photoFile.name;
+      }
+
+      const tokenNow = turnstileTokenRef.current;
+      if (TURNSTILE_SITE_KEY && !tokenNow) {
+        setErrors({
+          submit:
+            formData.rgpd
+              ? 'Validez le contrôle anti-robot ci-dessous (dernière étape), attendez « Succès », puis renvoyez.'
+              : 'Cochez la politique de confidentialité, puis validez le contrôle anti-robot.',
+        });
+        setIsSubmitting(false);
+        return;
       }
 
       const payload = {
@@ -298,7 +320,7 @@ export function QuoteExpressWizard() {
         journey: formatJourneyForWhatsApp(getPageJourney()),
         timestamp: new Date().toISOString(),
         ...(photoBase64 ? { photoBase64, photoName } : {}),
-        ...(turnstileToken ? { turnstileToken } : {}),
+        ...(tokenNow ? { turnstileToken: tokenNow } : {}),
       };
 
       const response = await fetch('/api/send-quote', {
@@ -310,7 +332,8 @@ export function QuoteExpressWizard() {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         if (response.status === 403) {
-          throw new Error('TURNSTILE');
+          const codes = (errorData as { turnstileCodes?: string[] }).turnstileCodes?.join(',') ?? '';
+          throw new Error(codes ? `TURNSTILE:${codes}` : 'TURNSTILE');
         }
         if (response.status === 429) {
           const s = (errorData as { retryAfter?: number }).retryAfter ?? 60;
@@ -340,11 +363,15 @@ export function QuoteExpressWizard() {
       navigate(`/merci${qs}`, { replace: true });
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : '';
-      if (msg === 'TURNSTILE') {
+      if (msg.startsWith('TURNSTILE')) {
         resetTurnstile();
+        const codes = msg.includes(':') ? msg.split(':')[1] : '';
+        const isConfig =
+          codes.includes('invalid-input-secret') || codes.includes('missing-input-secret');
         setErrors({
-          submit:
-            'Le contrôle anti-robot a expiré ou a déjà été utilisé. Cochez à nouveau le défi Cloudflare sous le formulaire, attendez « Succès », puis renvoyez.',
+          submit: isConfig
+            ? `Contrôle anti-robot indisponible (configuration). Appelez le ${PHONE_DISPLAY} ou utilisez WhatsApp.`
+            : 'Le contrôle anti-robot a expiré ou a déjà été utilisé. Après photo et RGPD : cochez à nouveau Cloudflare, attendez « Succès », puis « Envoyer » tout de suite.',
         });
       } else if (msg.startsWith('RATE_LIMITED:')) {
         resetTurnstile();
@@ -679,7 +706,19 @@ export function QuoteExpressWizard() {
             </label>
             {errors.rgpd && <p className="text-xs text-red-500">{errors.rgpd}</p>}
 
-            <TurnstileField resetKey={turnstileResetKey} onToken={setTurnstileToken} />
+            {formData.rgpd ? (
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 px-3 py-3 space-y-2">
+                <p className="text-xs font-semibold text-emerald-900">
+                  Dernière étape : validez le contrôle anti-robot juste avant « Envoyer » (après photo
+                  et case RGPD).
+                </p>
+                <TurnstileField resetKey={turnstileResetKey} onToken={setTurnstileToken} />
+              </div>
+            ) : (
+              <p className="text-xs text-gray-500">
+                Le contrôle anti-robot s&apos;affiche après avoir accepté la politique de confidentialité.
+              </p>
+            )}
           </div>
         )}
 
