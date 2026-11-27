@@ -302,21 +302,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const rawBody = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
     const turnstileToken = typeof rawBody.turnstileToken === 'string' ? rawBody.turnstileToken : '';
 
-    // ── Turnstile (avant le rate limit : un bot rejeté ne consomme pas le quota) ──
-    const turnstile = await verifyTurnstileToken(turnstileToken, ip);
-    if (!turnstile.ok) {
-      return res.status(403).json({
-        error: 'Vérification anti-robot échouée. Rechargez la page et réessayez.',
-      });
-    }
-
     // ── Rate limiting ─────────────────────────────────────────
     const rl = checkRateLimit(ip, 5, 60_000); // 5 req / 1 min
     if (rl.limited) {
       return res.status(429).json({ error: 'Trop de demandes. Réessayez dans une minute.', retryAfter: rl.retryAfter });
     }
 
-    // ── Validation Zod ────────────────────────────────────────
+    // ── Validation Zod (avant Turnstile : ne pas brûler un jeton sur données invalides) ──
     const parsed = quotePayloadSchema.safeParse(req.body);
     if (!parsed.success) {
       const issues = parsed.error.issues.map((i) => ({ field: i.path.join('.') || '(racine)', message: i.message, code: i.code }));
@@ -325,6 +317,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const data = parsed.data;
+
+    // ── Turnstile (jeton à usage unique, vérifié une seule fois juste avant l'envoi) ──
+    const turnstile = await verifyTurnstileToken(turnstileToken, ip);
+    if (!turnstile.ok) {
+      console.warn('[send-quote][TURNSTILE] rejeté', turnstile.errorCodes ?? []);
+      return res.status(403).json({
+        error: 'Vérification anti-robot échouée. Rechargez la page et réessayez.',
+        turnstileCodes: turnstile.errorCodes,
+      });
+    }
 
     // ── Log pseudonymisé ──────────────────────────────────────
     console.log('[send-quote][OK]', JSON.stringify({

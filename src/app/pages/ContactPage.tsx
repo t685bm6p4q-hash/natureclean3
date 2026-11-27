@@ -72,13 +72,18 @@ export function ContactPage() {
       resetTurnstile();
     } catch (error) {
       console.error('Erreur lors de l\'envoi du message', error);
-      resetTurnstile();
       const rejected = error instanceof Error && error.message === 'TURNSTILE';
-      setSubmitError(
-        rejected
-          ? 'Le contrôle anti-robot a expiré. Validez-le à nouveau, puis renvoyez le message.'
-          : `L'envoi a échoué. Appelez-nous au ${PHONE_DISPLAY} ou réessayez dans quelques minutes.`,
-      );
+      if (rejected) {
+        resetTurnstile();
+        setSubmitError(
+          'Le contrôle anti-robot a expiré ou a déjà été utilisé. Validez à nouveau le défi Cloudflare, attendez « Succès », puis renvoyez.',
+        );
+      } else {
+        resetTurnstile();
+        setSubmitError(
+          `L'envoi a échoué. Appelez-nous au ${PHONE_DISPLAY} ou réessayez dans quelques minutes.`,
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }

@@ -339,13 +339,15 @@ export function QuoteExpressWizard() {
       const qs = serviceLabel ? `?service=${encodeURIComponent(serviceLabel)}` : '';
       navigate(`/merci${qs}`, { replace: true });
     } catch (error: unknown) {
-      resetTurnstile();
       const msg = error instanceof Error ? error.message : '';
       if (msg === 'TURNSTILE') {
+        resetTurnstile();
         setErrors({
-          submit: 'Le contrôle anti-robot a expiré. Validez-le à nouveau, puis renvoyez la demande.',
+          submit:
+            'Le contrôle anti-robot a expiré ou a déjà été utilisé. Cochez à nouveau le défi Cloudflare sous le formulaire, attendez « Succès », puis renvoyez.',
         });
       } else if (msg.startsWith('RATE_LIMITED:')) {
+        resetTurnstile();
         const s = parseInt(msg.split(':')[1] || '60', 10);
         setErrors({
           submit: `Trop de demandes. Réessayez dans ${Math.ceil(s / 60)} min ou appelez-nous.`,
@@ -353,6 +355,7 @@ export function QuoteExpressWizard() {
       } else if (msg.startsWith('VALIDATION:')) {
         setErrors({ submit: `Données invalides : ${msg.replace('VALIDATION:', '')}` });
       } else {
+        resetTurnstile();
         setErrors({
           submit: `Envoi impossible. Appelez le ${PHONE_DISPLAY} ou réessayez dans quelques minutes.`,
         });

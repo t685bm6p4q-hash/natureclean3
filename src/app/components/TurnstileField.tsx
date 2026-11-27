@@ -22,6 +22,7 @@ export function TurnstileField({ onToken, resetKey = 0 }: TurnstileFieldProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<WidgetSize | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -31,7 +32,8 @@ export function TurnstileField({ onToken, resetKey = 0 }: TurnstileFieldProps) {
       const available = el.clientWidth;
       if (!available) return;
       const next: WidgetSize = available < 300 ? 'compact' : 'normal';
-      setSize((current) => (current === next ? current : next));
+      // Verrouille la taille au 1er calcul : évite un remount du widget (jeton invalidé).
+      setSize((current) => current ?? next);
     };
 
     apply();
@@ -39,6 +41,12 @@ export function TurnstileField({ onToken, resetKey = 0 }: TurnstileFieldProps) {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    setSessionExpired(false);
+    setErrorCode(null);
+    onToken('');
+  }, [resetKey, onToken]);
 
   if (!TURNSTILE_SITE_KEY) {
     if (import.meta.env.DEV) {
@@ -58,24 +66,35 @@ export function TurnstileField({ onToken, resetKey = 0 }: TurnstileFieldProps) {
     <div ref={wrapRef} className="w-full min-w-0 min-h-[65px]">
       {size && (
         <Turnstile
-          key={`${resetKey}-${size}`}
+          key={String(resetKey)}
           siteKey={TURNSTILE_SITE_KEY}
           options={{
             theme: 'light',
             size,
             language: 'fr',
             appearance: 'always',
+            refreshExpired: 'auto',
+            retry: 'auto',
           }}
           onSuccess={(token) => {
             setErrorCode(null);
+            setSessionExpired(false);
             onToken(token);
           }}
-          onExpire={() => onToken('')}
+          onExpire={() => {
+            onToken('');
+            setSessionExpired(true);
+          }}
           onError={(code) => {
             onToken('');
             setErrorCode(String(code ?? ''));
           }}
         />
+      )}
+      {sessionExpired && (
+        <p className="mt-2 text-xs text-amber-800" role="status">
+          Le défi a expiré — validez à nouveau le contrôle ci-dessus, puis renvoyez le formulaire.
+        </p>
       )}
       {errorCode && (
         <p className="mt-2 text-xs text-red-600" role="alert">

@@ -132,13 +132,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const rawBody = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
   const turnstileToken = typeof rawBody.turnstileToken === 'string' ? rawBody.turnstileToken : '';
 
-  const turnstile = await verifyTurnstileToken(turnstileToken, clientIp);
-  if (!turnstile.ok) {
-    return res.status(403).json({
-      error: 'Vérification anti-robot échouée. Rechargez la page et réessayez.',
-    });
-  }
-
   // Rate limiting (même algo Redis que send-quote.ts)
   const rateResult = await checkRateLimit(clientIp, RATE_FORWARD);
   if (rateResult.limited) {
@@ -148,7 +141,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  // Validation Zod server-side
+  // Validation Zod server-side (avant Turnstile)
   const parseResult = forwardQuoteSchema.safeParse(req.body);
   if (!parseResult.success) {
     console.warn('[forward-quote] Payload invalide:', parseResult.error.issues);
@@ -162,6 +155,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const data = parseResult.data;
+
+  const turnstile = await verifyTurnstileToken(turnstileToken, clientIp);
+  if (!turnstile.ok) {
+    return res.status(403).json({
+      error: 'Vérification anti-robot échouée. Rechargez la page et réessayez.',
+      turnstileCodes: turnstile.errorCodes,
+    });
+  }
 
   // Log pseudonymisé (SEC-009)
   console.log(
