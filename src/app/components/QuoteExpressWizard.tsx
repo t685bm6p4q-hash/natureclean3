@@ -34,6 +34,7 @@ import {
   SURFACE_RANGE_OPTIONS,
   FREQUENCE_EXPRESS_OPTIONS,
 } from '@/utils/validation';
+import { formatTurnstileRejection } from '@/app/utils/turnstileErrors';
 
 const SECTORS = [
   { id: 'Copros', label: 'Copropriété & immeuble', icon: Building2 },
@@ -345,7 +346,9 @@ export function QuoteExpressWizard() {
             .join(', ');
           throw new Error(`VALIDATION:${d}`);
         }
-        throw new Error(`HTTP_${response.status}`);
+        const errCode =
+          (errorData as { error?: string }).error?.slice(0, 120) ?? `HTTP_${response.status}`;
+        throw new Error(`HTTP:${response.status}:${errCode}`);
       }
 
       if (window.NatureCleanTracking) {
@@ -365,13 +368,13 @@ export function QuoteExpressWizard() {
       const msg = error instanceof Error ? error.message : '';
       if (msg.startsWith('TURNSTILE')) {
         resetTurnstile();
-        const codes = msg.includes(':') ? msg.split(':')[1] : '';
-        const isConfig =
-          codes.includes('invalid-input-secret') || codes.includes('missing-input-secret');
+        const codes = msg.includes(':') ? msg.slice(msg.indexOf(':') + 1) : '';
+        const { userMessage, codeLine, isConfig } = formatTurnstileRejection(codes);
         setErrors({
           submit: isConfig
-            ? `Contrôle anti-robot indisponible (configuration). Appelez le ${PHONE_DISPLAY} ou utilisez WhatsApp.`
-            : 'Le contrôle anti-robot a expiré ou a déjà été utilisé. Après photo et RGPD : cochez à nouveau Cloudflare, attendez « Succès », puis « Envoyer » tout de suite.',
+            ? `${userMessage} Appelez le ${PHONE_DISPLAY} ou WhatsApp.`
+            : userMessage,
+          submitCode: codeLine,
         });
       } else if (msg.startsWith('RATE_LIMITED:')) {
         resetTurnstile();
@@ -381,10 +384,20 @@ export function QuoteExpressWizard() {
         });
       } else if (msg.startsWith('VALIDATION:')) {
         setErrors({ submit: `Données invalides : ${msg.replace('VALIDATION:', '')}` });
+      } else if (msg.startsWith('HTTP:')) {
+        resetTurnstile();
+        const parts = msg.split(':');
+        const httpStatus = parts[1] ?? '?';
+        const detail = parts.slice(2).join(':') || 'erreur serveur';
+        setErrors({
+          submit: `Envoi impossible. Appelez le ${PHONE_DISPLAY} ou réessayez dans quelques minutes.`,
+          submitCode: `HTTP ${httpStatus} — ${detail}`,
+        });
       } else {
         resetTurnstile();
         setErrors({
           submit: `Envoi impossible. Appelez le ${PHONE_DISPLAY} ou réessayez dans quelques minutes.`,
+          submitCode: msg || 'erreur-reseau',
         });
       }
     } finally {
@@ -723,9 +736,17 @@ export function QuoteExpressWizard() {
         )}
 
         {errors.submit && (
-          <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
-            {errors.submit}
-          </p>
+          <div
+            className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2"
+            role="alert"
+          >
+            <p>{errors.submit}</p>
+            {errors.submitCode && (
+              <p className="mt-1.5 text-xs font-mono text-red-800 break-all">
+                Code : {errors.submitCode}
+              </p>
+            )}
+          </div>
         )}
 
         <div className="flex flex-col-reverse sm:flex-row gap-2 pt-2">

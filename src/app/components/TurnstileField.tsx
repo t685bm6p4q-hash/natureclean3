@@ -103,6 +103,7 @@ export function TurnstileField({ onToken, resetKey = 0 }: TurnstileFieldProps) {
             : errorCode === '110200'
               ? 'Ce domaine n’est pas autorisé. Ajoutez localhost et natureclean.fr dans Cloudflare Turnstile, puis rechargez.'
               : 'Le contrôle anti-robot ne s’affiche pas. Rechargez la page.'}
+          <span className="block mt-1 font-mono text-[11px] text-red-500">Code widget : {errorCode}</span>
         </p>
       )}
     </div>

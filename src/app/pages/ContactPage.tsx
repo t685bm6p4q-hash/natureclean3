@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { EMAIL, EMAIL_HREF, PHONE_DISPLAY, PHONE_HREF, ARIA_PHONE, ARIA_EMAIL } from '@/app/utils/constants';
 import { SEO_Guardian } from '@/app/components/SEO_Guardian';
 import { TURNSTILE_SITE_KEY, TurnstileField } from '@/app/components/TurnstileField';
+import { formatTurnstileRejection } from '@/app/utils/turnstileErrors';
 import { Phone, Mail, MapPin, Clock, CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 import { Link } from 'react-router';
@@ -11,6 +12,7 @@ export function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitErrorCode, setSubmitErrorCode] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
@@ -22,6 +24,7 @@ export function ContactPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitError(null);
+    setSubmitErrorCode(null);
 
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
       setSubmitError('Confirmez le contrôle anti-robot, puis renvoyez le message.');
@@ -62,27 +65,31 @@ export function ContactPage() {
         body: JSON.stringify(payload),
       });
       if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
         if (response.status === 403) {
-          throw new Error('TURNSTILE');
+          const codes = (errorData as { turnstileCodes?: string[] }).turnstileCodes?.join(',') ?? '';
+          throw new Error(codes ? `TURNSTILE:${codes}` : 'TURNSTILE');
         }
-        throw new Error('Envoi impossible');
+        throw new Error(`HTTP:${response.status}`);
       }
       setIsSubmitted(true);
       form.reset();
       resetTurnstile();
     } catch (error) {
       console.error('Erreur lors de l\'envoi du message', error);
-      const rejected = error instanceof Error && error.message === 'TURNSTILE';
-      if (rejected) {
+      const msg = error instanceof Error ? error.message : '';
+      if (msg.startsWith('TURNSTILE')) {
         resetTurnstile();
-        setSubmitError(
-          'Le contrôle anti-robot a expiré ou a déjà été utilisé. Validez à nouveau le défi Cloudflare, attendez « Succès », puis renvoyez.',
-        );
+        const codes = msg.includes(':') ? msg.slice(msg.indexOf(':') + 1) : '';
+        const { userMessage, codeLine } = formatTurnstileRejection(codes);
+        setSubmitError(userMessage);
+        setSubmitErrorCode(codeLine);
       } else {
         resetTurnstile();
         setSubmitError(
           `L'envoi a échoué. Appelez-nous au ${PHONE_DISPLAY} ou réessayez dans quelques minutes.`,
         );
+        setSubmitErrorCode(msg.startsWith('HTTP:') ? msg : 'erreur-reseau');
       }
     } finally {
       setIsSubmitting(false);
@@ -211,9 +218,17 @@ export function ContactPage() {
                 ) : (
                   <form className="space-y-4" onSubmit={handleSubmit}>
                     {submitError && (
-                      <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2" role="alert">
-                        {submitError}
-                      </p>
+                      <div
+                        className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2"
+                        role="alert"
+                      >
+                        <p>{submitError}</p>
+                        {submitErrorCode && (
+                          <p className="mt-1.5 text-xs font-mono text-red-800 break-all">
+                            Code : {submitErrorCode}
+                          </p>
+                        )}
+                      </div>
                     )}
                     <div>
                       <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
