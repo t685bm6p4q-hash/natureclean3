@@ -15,10 +15,10 @@
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
-import { sanitize, maskEmail, maskPhone } from './_utils/sanitize';
-import { sendWhatsApp } from './_utils/whatsapp';
-import { checkRateLimit } from './_utils/ratelimit';
-import { verifyTurnstileToken } from './_utils/turnstile';
+import { sanitize, maskEmail, maskPhone } from './_utils/sanitize.js';
+import { sendWhatsApp } from './_utils/whatsapp.js';
+import { checkRateLimit } from './_utils/ratelimit.js';
+import { verifyTurnstileToken } from './_utils/turnstile.js';
 
 // ─── CORS ────────────────────────────────────────────────────────────────────
 

@@ -14,9 +14,9 @@
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
-import { sanitize } from './_utils/sanitize';
-import { sendWhatsApp, formatDevisMessage } from './_utils/whatsapp';
-import { checkRateLimit, RATE_CONFIGS } from './_utils/ratelimit';
+import { sanitize } from './_utils/sanitize.js';
+import { sendWhatsApp, formatDevisMessage } from './_utils/whatsapp.js';
+import { checkRateLimit, RATE_CONFIGS } from './_utils/ratelimit.js';
 
 const alertSchema = z.object({
   nom: z.string().min(1).max(100).transform(sanitize),

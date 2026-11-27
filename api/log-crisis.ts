@@ -18,9 +18,9 @@
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
-import { sanitize } from './_utils/sanitize';
-import { sendWhatsApp, formatSecurityAlert, formatErrorSummary, SecurityEventData } from './_utils/whatsapp';
-import { checkRateLimit, RATE_CONFIGS } from './_utils/ratelimit';
+import { sanitize } from './_utils/sanitize.js';
+import { sendWhatsApp, formatSecurityAlert, formatErrorSummary, SecurityEventData } from './_utils/whatsapp.js';
+import { checkRateLimit, RATE_CONFIGS } from './_utils/ratelimit.js';
 
 // ═══════════════════════════════════════════
 // COUCHE 3 SERVER-SIDE : Validation Zod v4

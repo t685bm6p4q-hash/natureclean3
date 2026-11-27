@@ -10,7 +10,7 @@
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
-import { verifyTurnstileToken } from './_utils/turnstile';
+import { verifyTurnstileToken } from './_utils/turnstile.js';
 
 // ═══════════════════════════════════════════════════════════════
 // UTILITAIRES INLINÉS (ex-_utils/sanitize)

@@ -9,7 +9,7 @@
  */
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { parseCookies, verifySessionToken, COOKIE_NAME } from './_utils/auth';
+import { parseCookies, verifySessionToken, COOKIE_NAME } from './_utils/auth.js';
 
 /**
  * Genere des statistiques mock pour le dashboard admin.

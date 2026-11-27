@@ -3,6 +3,11 @@
   "framework": "vite",
   "buildCommand": "npm run build:sitemap && npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/**/*.ts": {
+      "includeFiles": "api/_utils/**"
+    }
+  },
   "redirects": [
     {
       "source": "/:path*",
