@@ -63,9 +63,9 @@ export function MerciPage() {
           </h1>
 
           <p className="text-gray-600 text-lg leading-relaxed mb-2">
-            Notre équipe prend en charge votre demande <strong>sous 4 h ouvrées</strong> en horaires
-            d&apos;ouverture, puis vous envoie un <strong>devis détaillé après étude</strong>
-            pour affiner votre besoin et vous envoyer un devis personnalisé.
+            Notre équipe prend en charge votre demande{' '}
+            <strong>sous 4 h ouvrées</strong> (lun–ven, 9 h–18 h), puis vous envoie un{' '}
+            <strong>devis gratuit et détaillé après étude</strong> de votre besoin.
           </p>
 
           {serviceLabel && (
