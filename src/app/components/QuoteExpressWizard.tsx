@@ -235,8 +235,7 @@ export function QuoteExpressWizard() {
     setPhotoError('');
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitDevis = async () => {
     const stepCheck = validateLeadExpressStep(3, formData);
     if (!stepCheck.success) {
       setErrors(stepCheck.errors ?? {});
@@ -363,6 +362,15 @@ export function QuoteExpressWizard() {
     }
   };
 
+  const onFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (step < 3) {
+      goNext();
+      return;
+    }
+    void submitDevis();
+  };
+
   return (
     <div className="max-w-xl w-full mx-auto">
       <nav aria-label="Progression du devis" className="mb-6">
@@ -402,7 +410,13 @@ export function QuoteExpressWizard() {
         </ol>
       </nav>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <form
+        onSubmit={onFormSubmit}
+        noValidate
+        className="space-y-5"
+        action="#"
+        method="post"
+      >
         {step === 1 && (
           <div className="space-y-3">
             <div>
@@ -692,7 +706,8 @@ export function QuoteExpressWizard() {
             </button>
           ) : (
             <button
-              type="submit"
+              type="button"
+              onClick={() => void submitDevis()}
               disabled={isSubmitting || (Boolean(TURNSTILE_SITE_KEY) && !turnstileToken)}
               className="flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-white font-bold text-sm bg-emerald-600 hover:bg-emerald-700 focus:ring-4 focus:ring-emerald-500/25 transition-all disabled:opacity-70 shadow-lg shadow-emerald-600/20"
             >

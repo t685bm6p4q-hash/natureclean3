@@ -9,8 +9,10 @@ function RouteFallback() {
   return null;
 }
 
-// Home is eagerly loaded — it's always the landing page, no lazy waterfall
+// Home + devis eagerly loaded — CTA conversion, évite lazy chunk + reload (chunkLoadError)
 import { Home } from '@/app/pages/Home';
+import { QuotePage } from '@/app/pages/QuotePage';
+import { MerciPage } from '@/app/pages/MerciPage';
 // 404 eager — le prerender Puppeteer (dist/404.html) ne doit pas attendre un chunk lazy (timeout Vercel).
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
 
@@ -45,8 +47,8 @@ export const router = createBrowserRouter([
       { path: 'realisations/cas/magasin-centre-ville', lazy: () => import('@/app/pages/realisations/CasMagasinCentreVillePage').then(m => ({ Component: m.CasMagasinCentreVillePage })) },
       { path: 'realisations/cas/cabinet-medical-marseille', lazy: () => import('@/app/pages/realisations/CasCabinetMedicalMarseillePage').then(m => ({ Component: m.CasCabinetMedicalMarseillePage })) },
       { path: 'actualites', lazy: () => import('@/app/pages/ActualitesPage').then(m => ({ Component: m.ActualitesPage })) },
-      { path: 'devis', lazy: () => import('@/app/pages/QuotePage').then(m => ({ Component: m.QuotePage })) },
-      { path: 'merci', lazy: () => import('@/app/pages/MerciPage').then(m => ({ Component: m.MerciPage })) },
+      { path: 'devis', Component: QuotePage },
+      { path: 'merci', Component: MerciPage },
       { path: 'contact', lazy: () => import('@/app/pages/ContactPage').then(m => ({ Component: m.ContactPage })) },
       { path: 'zones-intervention', lazy: () => import('@/app/pages/ZonesInterventionPage').then(m => ({ Component: m.ZonesInterventionPage })) },
       { path: 'admin/login', lazy: () => import('@/app/pages/AdminLoginPage').then(m => ({ Component: m.AdminLoginPage })) },
