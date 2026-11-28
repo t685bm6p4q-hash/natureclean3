@@ -50,6 +50,18 @@ interface Realisation {
 
 const realisations: Realisation[] = [
   {
+    id: 'real-showroom-boutique-marseille',
+    title: 'Showroom et boutique haut de gamme — entretien à Marseille',
+    alt: 'Showroom lumineux à Marseille, sols minéraux et espace d’exposition après entretien',
+    category: 'Cas clients',
+    location: 'Marseille',
+    image: IMAGES.nettoyageShowroomMarseille,
+    desc: 'Sols minéraux, tapis, miroirs et mobilier d’exposition : créneaux hors clientèle, produits adaptés aux matériaux sensibles.',
+    link: '/realisations/cas/showroom-boutique-marseille',
+    linkLabel: 'Lire le cas',
+    color: 'cyan',
+  },
+  {
     id: 'real-magasin-pret-a-porter-urgence',
     title: 'Remise en état d’urgence — boutique prêt-à-porter',
     alt: 'Boutique de prêt-à-porter après remise en état, sols et rayonnages',

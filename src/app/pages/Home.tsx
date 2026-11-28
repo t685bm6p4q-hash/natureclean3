@@ -29,6 +29,9 @@ import { homeHeroLcpSrc, homeHeroLcpSrcSet, LCP_HERO } from '@/app/constants/lcp
 import { IMAGES, cldSrcSet, getOptimizedCldUrl } from '@/app/utils/images';
 import { BeforeAfterCompare } from '@/app/components/BeforeAfterCompare';
 import { ImageWithFallback } from '@/app/components/figma/ImageWithFallback';
+import { HOME_SHOWROOM_BUREAU_OBJECT_Y_PERCENT } from '@/app/config/home-image-crops';
+
+const homeShowroomBureauObjectPosition = `center ${HOME_SHOWROOM_BUREAU_OBJECT_Y_PERCENT}%` as const;
 
 // ServiceCarousel : import EAGER (direct, non lazy).
 //
@@ -217,6 +220,12 @@ const DIOGENE_STEPS = [
 
 const realisationsPreview = [
   {
+    title: 'Showroom et boutique haut de gamme — Marseille',
+    category: 'Cas clients',
+    image: IMAGES.nettoyageShowroomMarseille,
+    location: 'Marseille',
+  },
+  {
     title: 'Remise en état urgence — boutique prêt-à-porter Marseille',
     category: 'Cas clients',
     image: IMAGES.magasinPretAPorterUrgence,
@@ -276,12 +285,22 @@ const HOME_SHORT_MOBILE_REALISATIONS = 4;
 
 const cardBgs = [
   IMAGES.openSpaceBureaux,
-  IMAGES.openSpaceIndustrielNuit,
+  IMAGES.monobrosseAction,
   IMAGES.equipe4Personnes,
   IMAGES.grandOpenSpaceModerne,
   IMAGES.finChantierMaison,
   IMAGES.salleConference,
-];
+] as const;
+
+/** Cadrage des visuels d’ambiance — cartes « Pourquoi nous choisir » */
+const cardBgObjectPosition = [
+  'center',
+  'center 25%',
+  'center',
+  'center',
+  'center',
+  'center',
+] as const;
 
 export function Home() {
   return (
@@ -446,7 +465,8 @@ export function Home() {
                     width={400}
                     height={267}
                     loading="lazy"
-                    className="hidden sm:block absolute inset-0 w-full h-full object-cover opacity-[0.055] pointer-events-none select-none scale-105 group-hover:opacity-[0.09] transition-opacity duration-500"
+                    style={{ objectPosition: cardBgObjectPosition[i] }}
+                    className="hidden sm:block absolute inset-0 w-full h-full object-cover opacity-[0.13] pointer-events-none select-none scale-105 group-hover:opacity-[0.2] transition-opacity duration-500"
                   />
                   <div className="relative z-10">
                     <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4 group-hover:bg-green-700 transition-colors">
@@ -533,6 +553,25 @@ export function Home() {
                         </span>
                       </div>
                     </div>
+                    <div className="relative rounded-2xl overflow-hidden shadow-xl h-64 group">
+                      <ImageWithFallback
+                        src={getOptimizedCldUrl(IMAGES.locauxProBureauMarseille, 700)}
+                        srcSet={cldSrcSet(IMAGES.locauxProBureauMarseille, [350, 600, 900])}
+                        sizes="90vw"
+                        alt="Monobrosse sur sol de showroom à Marseille"
+                        className="w-full h-full object-cover"
+                        style={{ objectPosition: homeShowroomBureauObjectPosition }}
+                        width={600}
+                        height={256}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <div className="absolute bottom-3 left-3">
+                        <span className="bg-green-700 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
+                          Showroom &amp; bureaux · Marseille
+                        </span>
+                      </div>
+                    </div>
                   </MobileSnapRail>
 
                   <div className="hidden md:flex relative flex-col gap-3">
@@ -569,6 +608,25 @@ export function Home() {
                       <div className="absolute bottom-3 left-3">
                         <span className="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
                           Cabinets médicaux · Normes sanitaires
+                        </span>
+                      </div>
+                    </div>
+                    <div className="relative rounded-xl overflow-hidden shadow-xl h-56 lg:h-64 group">
+                      <ImageWithFallback
+                        src={getOptimizedCldUrl(IMAGES.locauxProBureauMarseille, 700)}
+                        srcSet={cldSrcSet(IMAGES.locauxProBureauMarseille, [350, 600, 900])}
+                        sizes="(max-width: 1024px) 100vw, 50vw"
+                        alt="Monobrosse sur sol de showroom à Marseille"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                        style={{ objectPosition: homeShowroomBureauObjectPosition }}
+                        width={600}
+                        height={256}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <div className="absolute bottom-3 left-3">
+                        <span className="bg-green-700 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
+                          Showroom &amp; bureaux · Marseille
                         </span>
                       </div>
                     </div>

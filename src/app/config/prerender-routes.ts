@@ -21,6 +21,7 @@ export const PRERENDER_ROUTES: readonly string[] = [
   '/realisations',
   '/realisations/cas/magasin-centre-ville',
   '/realisations/cas/cabinet-medical-marseille',
+  '/realisations/cas/showroom-boutique-marseille',
   '/zones-intervention',
   '/politique-de-confidentialite',
   '/mentions-legales',
@@ -51,6 +52,7 @@ export const PRERENDER_ROUTES: readonly string[] = [
   '/blog/devis-nettoyage-marseille-guide',
   '/blog/nettoyage-graffitis-grande-surface-marseille',
   '/blog/nettoyage-galerie-art-marseille',
+  '/blog/nettoyage-showroom-boutique-marseille',
 
   // ── 4 landing pages geo (contenu terrain) ──
   '/nettoyage-bureaux-marseille',

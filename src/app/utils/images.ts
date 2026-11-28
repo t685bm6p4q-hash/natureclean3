@@ -85,6 +85,9 @@ const P_vitrinesBoutiqueCentreCommercialMarseille =
   'v1792860014/entreprise-propreté-commerces-paca-nature-clean_ngmqko.png';
 const P_entretienEntreeBoutiqueCentreCommercialMarseille =
   'v1792860013/entretien-locaux-commerciaux-nature-clean-marseille._msi5py.jpg';
+const P_nettoyageShowroomMarseille = 'v1795857642/nettoyage-_show_room-marseille_bsp8fd.jpg';
+const P_locauxProBureauMarseille =
+  'v1795857662/4b3ac277-57e9-4672-a8a0-ac93df6d2be7_qgrgpz.jpg';
 
 // ── BUREAUX SPÉCIALISÉS ──
 const P_entretienSalleReunionMarseille =
@@ -192,6 +195,8 @@ export const IMAGES = {
   magasinPretAPorterUrgence: O(P_magasinPretAPorterUrgence),
   vitrinesBoutiqueCentreCommercialMarseille: O(P_vitrinesBoutiqueCentreCommercialMarseille),
   entretienEntreeBoutiqueCentreCommercialMarseille: O(P_entretienEntreeBoutiqueCentreCommercialMarseille),
+  nettoyageShowroomMarseille: O(P_nettoyageShowroomMarseille),
+  locauxProBureauMarseille: O(P_locauxProBureauMarseille),
 
   // ── BUREAUX SPÉCIALISÉS ──
   cabinetMedical:         O(P_cabinetMedical),

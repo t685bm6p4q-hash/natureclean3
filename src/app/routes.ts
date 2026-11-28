@@ -46,6 +46,7 @@ export const router = createBrowserRouter([
       { path: 'realisations', lazy: () => import('@/app/pages/RealisationsPage').then(m => ({ Component: m.RealisationsPage })) },
       { path: 'realisations/cas/magasin-centre-ville', lazy: () => import('@/app/pages/realisations/CasMagasinCentreVillePage').then(m => ({ Component: m.CasMagasinCentreVillePage })) },
       { path: 'realisations/cas/cabinet-medical-marseille', lazy: () => import('@/app/pages/realisations/CasCabinetMedicalMarseillePage').then(m => ({ Component: m.CasCabinetMedicalMarseillePage })) },
+      { path: 'realisations/cas/showroom-boutique-marseille', lazy: () => import('@/app/pages/realisations/CasShowroomBoutiqueMarseillePage').then(m => ({ Component: m.CasShowroomBoutiqueMarseillePage })) },
       { path: 'actualites', lazy: () => import('@/app/pages/ActualitesPage').then(m => ({ Component: m.ActualitesPage })) },
       { path: 'devis', Component: QuotePage },
       { path: 'merci', Component: MerciPage },
@@ -69,6 +70,7 @@ export const router = createBrowserRouter([
       { path: 'blog/faq-nettoyage-terrasse-marseille', lazy: () => import('@/app/pages/blog/NettoyageTerrasseMarseille').then(m => ({ Component: m.NettoyageTerrasseMarseille })) },
       { path: 'blog/nettoyage-graffitis-grande-surface-marseille', lazy: () => import('@/app/pages/blog/NettoyageGraffitisCarrefour').then(m => ({ Component: m.NettoyageGraffitisCarrefour })) },
       { path: 'blog/nettoyage-galerie-art-marseille', lazy: () => import('@/app/pages/blog/NettoyageGalerieArtMarseille').then(m => ({ Component: m.NettoyageGalerieArtMarseille })) },
+      { path: 'blog/nettoyage-showroom-boutique-marseille', lazy: () => import('@/app/pages/blog/NettoyageShowroomBoutiqueMarseille').then(m => ({ Component: m.NettoyageShowroomBoutiqueMarseille })) },
       // Geo landing pages
       // ⚠️ MARSEILLE — mot-clé principal
       { path: 'nettoyage-bureaux-marseille', lazy: () => import('@/app/pages/geo/NettoyageBureauxMarseillePage').then(m => ({ Component: m.NettoyageBureauxMarseillePage })) },

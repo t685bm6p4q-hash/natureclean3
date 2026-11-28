@@ -88,6 +88,11 @@ export const ZONE_CASE_EXAMPLES = [
     href: '/realisations/cas/magasin-centre-ville',
   },
   {
+    zone: 'Marseille',
+    label: 'Showroom boutique haut de gamme',
+    href: '/realisations/cas/showroom-boutique-marseille',
+  },
+  {
     zone: 'Aubagne',
     label: 'Appartement après travaux',
     href: '/realisations',

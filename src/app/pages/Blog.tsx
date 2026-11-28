@@ -21,6 +21,18 @@ interface BlogArticle {
 
 const articles: BlogArticle[] = [
   {
+    id: '11',
+    title: 'Nettoyage de showroom et boutique haut de gamme à Marseille',
+    excerpt:
+      'Entretien des sols minéraux, tapis, vitrines et mobilier d\'exposition pour boutiques de mode, décoration et luxe. Créneaux flexibles, discrétion sur les collections.',
+    image: IMAGES.nettoyageShowroomMarseille,
+    date: '28 novembre 2026',
+    dateIso: '2026-11-28',
+    readTime: '5 min',
+    category: 'Commerces',
+    slug: '/blog/nettoyage-showroom-boutique-marseille',
+  },
+  {
     id: '10',
     title: 'Devis nettoyage Marseille : guide gratuit et prise en charge sous 4 h ouvrées',
     excerpt:
