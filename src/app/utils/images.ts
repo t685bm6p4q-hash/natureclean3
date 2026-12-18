@@ -110,6 +110,7 @@ const P_vitrineCommercePro      = 'v1778546887/nettoyage-vitres-professionnel-ma
 const P_facadeVitreeImmeuble    = 'v1773950694/nettoyage-vitres-marseille-cannes-allentours_-_01_qifmli.jpg';
 const P_lavageVitrineBoutiqueRaclette =
   'v1793948413/05f438ec-cd28-41b6-a8bb-647637a44cb4_2_vnvbu0.jpg';
+const P_vitrineLaValentineCelio = 'v1797592663/vitre-nature-clean_zzs0z0.jpg';
 const P_tagVitrineAvantMarseille =
   'v1793948413/7ffb27b7-190c-41f8-a9ff-06524e507e76_aqdyvm.jpg';
 const P_tagVitrineApresMarseille =
@@ -227,6 +228,7 @@ export const IMAGES = {
   facadeVitreeImmeuble:   O(P_facadeVitreeImmeuble),
   lavageVitrine:          O(P_vitrineCommercePro),
   lavageVitrineBoutiqueRaclette: O(P_lavageVitrineBoutiqueRaclette),
+  vitrineLaValentineCelio: O(P_vitrineLaValentineCelio),
   tagVitrineAvantMarseille: O(P_tagVitrineAvantMarseille),
   tagVitrineApresMarseille: O(P_tagVitrineApresMarseille),
   laveurNacelle:          O(P_facadeVitreeImmeuble),

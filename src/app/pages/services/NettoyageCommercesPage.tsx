@@ -263,7 +263,7 @@ export function NettoyageCommercesPage() {
               <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">
                 Exemples d&apos;interventions commerces
               </h3>
-              <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
                 <article className="rounded-2xl overflow-hidden border border-gray-200 bg-white shadow-sm">
                   <ImageWithFallback
                     src={IMAGES.vitrinesBoutiqueCentreCommercialMarseille}
@@ -284,6 +284,32 @@ export function NettoyageCommercesPage() {
                   </div>
                 </article>
                 <article className="rounded-2xl overflow-hidden border border-gray-200 bg-white shadow-sm">
+                  <ImageWithFallback
+                    src={IMAGES.vitrineLaValentineCelio}
+                    alt="Nettoyage de vitrine boutique Celio, centre commercial La Valentine, Marseille"
+                    className="w-full h-52 object-cover object-center"
+                    loading="lazy"
+                    width={800}
+                    height={400}
+                  />
+                  <div className="p-5">
+                    <p className="font-bold text-gray-900 mb-2">
+                      La Valentine — vitrine commerce (11e)
+                    </p>
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                      Centre commercial La Valentine : lavage vitrine prêt-à-porter (ex. Celio), sans
+                      gêner la clientèle — détail sur la{' '}
+                      <Link
+                        to="/services/nettoyage-vitre"
+                        className="text-green-800 font-semibold underline underline-offset-2"
+                      >
+                        fiche vitres
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                </article>
+                <article className="rounded-2xl overflow-hidden border border-gray-200 bg-white shadow-sm md:col-span-2 lg:col-span-1">
                   <ImageWithFallback
                     src={IMAGES.entretienEntreeBoutiqueCentreCommercialMarseille}
                     alt="Entrée d'une boutique de jeux vidéo avec sol en carrelage brillant après entretien"

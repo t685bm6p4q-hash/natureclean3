@@ -298,12 +298,12 @@ export function NettoyageVitrePage() {
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-8">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <div className="relative rounded-2xl overflow-hidden shadow-xl">
                   <ImageWithFallback
                     src={getOptimizedCldUrl(IMAGES.vitrinesBoutiqueCentreCommercialMarseille, 800)}
                     srcSet={cldSrcSet(IMAGES.vitrinesBoutiqueCentreCommercialMarseille, [400, 700, 1000])}
-                    sizes="(max-width: 768px) 100vw, 50vw"
+                    sizes="(max-width: 1024px) 50vw, 33vw"
                     alt="Vitrine et entrée d'une boutique de sport en centre commercial, vitres propres"
                     className="w-full h-[280px] object-cover"
                     width={800}
@@ -319,6 +319,25 @@ export function NettoyageVitrePage() {
                   </div>
                 </div>
                 <div className="relative rounded-2xl overflow-hidden shadow-xl">
+                  <ImageWithFallback
+                    src={getOptimizedCldUrl(IMAGES.vitrineLaValentineCelio, 800)}
+                    srcSet={cldSrcSet(IMAGES.vitrineLaValentineCelio, [400, 700, 1000])}
+                    sizes="(max-width: 1024px) 50vw, 33vw"
+                    alt="Nettoyage de vitrine boutique Celio, centre commercial La Valentine, Marseille"
+                    className="w-full h-[280px] object-cover object-center"
+                    width={800}
+                    height={280}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/80 to-transparent text-white">
+                    <p className="font-bold text-sm">La Valentine — prêt-à-porter</p>
+                    <p className="text-xs text-white/85 mt-1">
+                      Centre commercial La Valentine (11e) — vitrine commerce, créneau hors clientèle.
+                    </p>
+                  </div>
+                </div>
+                <div className="relative rounded-2xl overflow-hidden shadow-xl md:col-span-2 lg:col-span-1">
                   <ImageWithFallback
                     src={getOptimizedCldUrl(IMAGES.grandOpenSpaceModerne, 800)}
                     srcSet={cldSrcSet(IMAGES.grandOpenSpaceModerne, [400, 700, 1000])}
