@@ -57,6 +57,24 @@ export function BeforeAfterCompare({
   };
 
   const pct = `${ratio * 100}%`;
+  const valueNow = Math.round(ratio * 100);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 0.1 : 0.05;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      setRatio((r) => Math.max(0, Math.round((r - step) * 100) / 100));
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      setRatio((r) => Math.min(1, Math.round((r + step) * 100) / 100));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setRatio(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setRatio(1);
+    }
+  };
 
   return (
     <figure
@@ -107,15 +125,19 @@ export function BeforeAfterCompare({
         aria-hidden="true"
       />
 
-      <button
-        type="button"
-        className="absolute top-1/2 z-20 flex h-12 w-12 min-h-[48px] min-w-[48px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-green-600 text-white shadow-lg transition-transform active:scale-95"
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-orientation="horizontal"
+        className="absolute top-1/2 z-20 flex h-12 w-12 min-h-[48px] min-w-[48px] -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border-2 border-white bg-green-600 text-white shadow-lg transition-transform active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         style={{ left: pct, pointerEvents: 'auto' }}
         aria-controls={id}
-        aria-valuenow={Math.round(ratio * 100)}
+        aria-valuenow={valueNow}
         aria-valuemin={0}
         aria-valuemax={100}
+        aria-valuetext={`${valueNow} % de la photo avant visible`}
         aria-label="Glisser pour comparer avant et après"
+        onKeyDown={onKeyDown}
         onPointerDown={(e) => {
           e.stopPropagation();
           onPointerDown(e);
@@ -125,7 +147,7 @@ export function BeforeAfterCompare({
           <span className="h-3 w-0.5 rounded-full bg-white/90" />
           <span className="h-3 w-0.5 rounded-full bg-white/90" />
         </span>
-      </button>
+      </div>
 
       <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur-sm">
         Avant
